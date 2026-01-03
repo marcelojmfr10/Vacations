@@ -23,6 +23,25 @@ namespace Vacations.Backend.Controllers
             return Ok(await _context.Employees.AsNoTracking().ToListAsync());
         }
 
+        [HttpGet("totalDias/{code}")]
+        public async Task<IActionResult> GetTotalDays(string code)
+        {
+            var result = await _context.Periods
+                .Where(x => x.Employee!.Code == code)
+                .Select(s => s.Days).SumAsync();
+
+            return Ok(result);
+        }
+
+        [HttpGet("periods/{code}")]
+        public async Task<IActionResult> GetPeriods(string code)
+        {
+            var result = await _context.Periods
+                .Where(x => x.Employee!.Code == code).Select(x => new { x.StartDate, x.EndDate, x.Days }).ToListAsync();
+
+            return Ok(result);
+        }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetAsync(int id)
         {

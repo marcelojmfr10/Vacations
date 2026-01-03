@@ -8,6 +8,6 @@
         public string Department { get; set; } = null!;
         public string Code { get; set; } = null!;
 
-        public ICollection<Period>? ProductCategories { get; set; }
+        public ICollection<Period>? EmployeePeriods { get; set; }
     }
 }
