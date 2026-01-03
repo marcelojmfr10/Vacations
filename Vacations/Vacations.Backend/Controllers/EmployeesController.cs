@@ -20,7 +20,9 @@ namespace Vacations.Backend.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAsync()
         {
-            return Ok(await _context.Employees.AsNoTracking().ToListAsync());
+            return Ok(await _context.Employees
+                .Include(x => x.EmployeePeriods)
+                .AsNoTracking().Select(x => new { x.Id, x.FullName, x.Department, x.Code, x.Email, days = x.EmployeePeriods!.Sum(y => y.Days) }).ToListAsync());
         }
 
         [HttpGet("totalDias/{code}")]
@@ -30,14 +32,32 @@ namespace Vacations.Backend.Controllers
                 .Where(x => x.Employee!.Code == code)
                 .Select(s => s.Days).SumAsync();
 
+            if (result == 0)
+            {
+                return NotFound();
+            }
+
             return Ok(result);
         }
 
         [HttpGet("periods/{code}")]
         public async Task<IActionResult> GetPeriods(string code)
         {
-            var result = await _context.Periods
+            var periods = await _context.Periods
                 .Where(x => x.Employee!.Code == code).Select(x => new { x.StartDate, x.EndDate, x.Days }).ToListAsync();
+
+            if(periods is null || periods.Count == 0)
+            {
+                return NotFound();
+            }
+
+            var totalDays = periods.Sum(p => p.Days);
+
+            var result = new
+            {
+                total = totalDays,
+                periods
+            };
 
             return Ok(result);
         }
